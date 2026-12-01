@@ -5,11 +5,12 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { SystemProvider } from '../context/SystemContext';
 import TopBar from '../components/TopBar';
-import { C, noPrint } from '../components/ui';
+import { C, noPrint, useMobile } from '../components/ui';
 
 function FloatingAboutButton() {
   const router = useRouter();
   const pathname = usePathname();
+  const mobile = useMobile();
   if (pathname === '/about') return null;
 
   return (
@@ -21,10 +22,10 @@ function FloatingAboutButton() {
       testID="floating-about-btn"
       style={({ pressed }) => ({
         position: (Platform.OS === 'web' ? 'fixed' : 'absolute') as any,
-        bottom: 24,
-        right: 24,
-        width: 48,
-        height: 48,
+        bottom: mobile ? 16 : 24,
+        right: mobile ? 16 : 24,
+        width: mobile ? 44 : 48,
+        height: mobile ? 44 : 48,
         borderRadius: 24,
         backgroundColor: C.ink,
         alignItems: 'center',
@@ -59,7 +60,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <SystemProvider>
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top', 'left', 'right']}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={Platform.OS === 'web' ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}>
           <StatusBar style="dark" />
           <TopBar />
           <View style={{ flex: 1 }}><Slot /></View>

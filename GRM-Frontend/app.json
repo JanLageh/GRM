@@ -3,17 +3,19 @@
     "name": "Garrys Smartlock and Solar IMS",
     "slug": "garrys-smartlock-solar-ims",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "scheme": "garrys-ims",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "ph.garrys.ims"
     },
     "android": {
+      "package": "ph.garrys.ims",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF"
-      }
+      },
+      "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
       "bundler": "metro",
@@ -27,5 +29,3 @@
     }
   }
 }
-
-

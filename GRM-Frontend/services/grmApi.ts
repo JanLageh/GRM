@@ -3,9 +3,34 @@
  * Default base URL: http://localhost:5133 (from Properties/launchSettings.json)
  */
 
-export const API_BASE_URL =
-  (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_API_URL) ||
-  'http://localhost:5133';
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
+
+const API_PORT = 5133;
+
+/**
+ * Resolve the backend URL for the current platform:
+ *  1. EXPO_PUBLIC_API_URL (explicit override, e.g. in .env)
+ *  2. Web:            http://localhost:5133
+ *  3. Phone / Expo Go: same LAN IP as the Metro dev server (so the phone reaches your PC)
+ *  4. Android emulator fallback: http://10.0.2.2:5133
+ */
+function resolveApiBaseUrl(): string {
+  const envUrl = typeof process !== 'undefined' ? process.env?.EXPO_PUBLIC_API_URL : undefined;
+  if (envUrl) return envUrl;
+  if (Platform.OS === 'web') return `http://localhost:${API_PORT}`;
+
+  const hostUri =
+    (Constants.expoConfig as any)?.hostUri ||
+    (Constants as any).expoGoConfig?.debuggerHost ||
+    (Constants as any).manifest2?.extra?.expoGo?.debuggerHost;
+  const host = typeof hostUri === 'string' ? hostUri.split(':')[0] : '';
+  if (host) return `http://${host}:${API_PORT}`;
+
+  return Platform.OS === 'android' ? `http://10.0.2.2:${API_PORT}` : `http://localhost:${API_PORT}`;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 let currentJwtToken: string | null = null;
 
