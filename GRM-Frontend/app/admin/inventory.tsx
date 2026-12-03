@@ -32,7 +32,14 @@ export default function Inventory() {
   const [vid, setVid] = useState('');
   const [count, setCount] = useState('');
   const [reason, setReason] = useState('');
-  const go = async () => { const r = await adjustStock({ variantId: vid, newCount: Number(count), reason }); if (r.ok) { flash('Stock adjusted & audited'); setReason(''); setCount(''); } else flash(r.error, 'err'); };
+  const go = async () => {
+    if (count.trim() === '' || Number.isNaN(Number(count))) {
+      flash('Enter a valid stock count', 'err');
+      return;
+    }
+    const r = await adjustStock({ variantId: vid, newCount: Number(count), reason });
+    if (r.ok) { flash('Stock adjusted & audited'); setReason(''); setCount(''); } else flash(r.error, 'err');
+  };
   return (
     <Screen>
       <H1>Stock Adjustments & Invoice Control</H1>

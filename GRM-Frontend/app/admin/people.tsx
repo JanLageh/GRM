@@ -4,7 +4,7 @@ import { useSystem } from '../../context/SystemContext';
 import { Screen, Card, H1, Muted, T, Btn, Row, Field, Chips, Table, Badge } from '../../components/ui';
 
 export default function People() {
-  const { db, saveSupplier, saveUser, toggleUser, flash } = useSystem();
+  const { db, user, saveSupplier, saveUser, toggleUser, flash } = useSystem();
   const [s, setS] = useState({ name: '', contact: '', phone: '' });
   const [u, setU] = useState({ name: '', email: '', password: '' });
   const [role, setRole] = useState<'Staff' | 'Customer'>('Staff');
@@ -19,9 +19,9 @@ export default function People() {
       </Card>
       <Card title="User accounts">
         <Table head={['Name', 'Email', 'Role', 'Status', 'Action']} widths={[1.4, 1.8, 0.8, 0.8, 1]}
-          rows={db.users.map((x) => [x.name, x.email, x.role, <Badge text={x.active ? 'Active' : 'Deactivated'} tone={x.active ? 'ok' : 'err'} />, <Btn small kind="ghost" title={x.active ? 'Deactivate' : 'Activate'} onPress={() => act(toggleUser(x.id), `${x.name} ${x.active ? 'deactivated' : 'activated'}`)} />])} />
+          rows={db.users.map((x) => [x.name, x.email, x.role, <Badge text={x.active ? 'Active' : 'Deactivated'} tone={x.active ? 'ok' : 'err'} />, x.id === user?.id ? <Muted>Current user</Muted> : <Btn small kind="ghost" title={x.active ? 'Deactivate' : 'Activate'} onPress={() => act(toggleUser(x.id), `${x.name} ${x.active ? 'deactivated' : 'activated'}`)} />])} />
         <Chips label="New account role" options={['Staff', 'Customer'] as const} value={role} onChange={setRole} />
-        <Row><Field label="Name" value={u.name} onChangeText={(t) => setU({ ...u, name: t })} /><Field label="Email" value={u.email} onChangeText={(t) => setU({ ...u, email: t })} autoCapitalize="none" /><Field label="Password" value={u.password} onChangeText={(t) => setU({ ...u, password: t })} />
+        <Row><Field label="Name" value={u.name} onChangeText={(t) => setU({ ...u, name: t })} /><Field label="Email" value={u.email} onChangeText={(t) => setU({ ...u, email: t })} autoCapitalize="none" /><Field label="Password" value={u.password} onChangeText={(t) => setU({ ...u, password: t })} secureTextEntry />
           <Btn small title="Create Account" onPress={async () => { const r = await saveUser({ ...u, role }); if (r.ok) setU({ name: '', email: '', password: '' }); flash(r.ok ? 'Account created' : r.error, r.ok ? 'ok' : 'err'); }} /></Row>
       </Card>
     </Screen>

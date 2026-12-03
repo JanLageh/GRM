@@ -18,7 +18,7 @@ export default function InvoiceView() {
         <Screen max={560}><Card><H1>Invoice not found</H1><Muted>It does not exist or you are not allowed to view it.</Muted></Card></Screen>
       ) : (
         <Screen max={820}>
-          <NoPrint><Row><Btn title="Print / Export PDF" onPress={() => Platform.OS === 'web' && window.print()} testID="print" /><Btn kind="ghost" title="Back" onPress={() => router.back()} /></Row></NoPrint>
+          <NoPrint><Row>{Platform.OS === 'web' && <Btn title="Print / Export PDF" onPress={() => window.print()} testID="print" />}<Btn kind="ghost" title="Back" onPress={() => router.back()} /></Row></NoPrint>
           <Card style={{ padding: 28, gap: 16 }}>
             <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <View><Text style={{ fontSize: 22, fontWeight: '800' }}>SALES INVOICE</Text><Muted>Garry's Smartlock and Solar{'\n'}Mahayahay, Bankal, Lapu-Lapu City</Muted></View>

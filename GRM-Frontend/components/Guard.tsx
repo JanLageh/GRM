@@ -13,7 +13,7 @@ export default function Guard({ roles, children }: { roles: Role[]; children: Re
       <Card>
         <H1>403 — Access denied</H1>
         <Muted>
-          You are browsing as <Muted style={{ fontWeight: '700' }}>{role}</Muted>. This area requires: {roles.join(' or ')}. Use the Role Switcher above or log in with the proper account (JWT role claim is checked on every route and API call).
+          You are browsing as <Muted style={{ fontWeight: '700' }}>{role}</Muted>. This area requires: {roles.join(' or ')}. Please log in with an authorized account (JWT role claim is checked on every route and API call).
         </Muted>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Btn title="Log in" onPress={() => router.push('/login')} />

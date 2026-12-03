@@ -79,10 +79,15 @@ export default function StaffQuotations() {
         {customers.length === 0 ? (
           <Muted>No active Customer accounts found.</Muted>
         ) : (
-          <>
-            <Chips label="Customer" options={customers.map((c) => c.id) as readonly string[]} value={custId} onChange={setCustId} />
-            <Muted>{customers.find((c) => c.id === custId)?.name ?? 'Select a customer'}</Muted>
-          </>
+          <View style={{ gap: 6 }}>
+            <Muted style={{ fontWeight: '700' }}>CUSTOMER</Muted>
+            <Row style={{ alignItems: 'center' }}>
+              {customers.map((c) => (
+                <Btn key={c.id} small kind={custId === c.id ? 'primary' : 'ghost'} title={c.name} onPress={() => setCustId(c.id)} />
+              ))}
+            </Row>
+            <Muted>{customers.find((c) => c.id === custId)?.email ?? 'Select a customer'}</Muted>
+          </View>
         )}
         <LineBuilder items={items} setItems={setItems} />
         {DiscountBlock}
