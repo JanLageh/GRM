@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSystem, peso, fmtDT } from '../../context/SystemContext';
-import { Screen, Card, H1, Muted, T, Btn, Row, StatusBadge, Table } from '../../components/ui';
+import { Screen, Card, H1, Muted, T, Btn, Row, StatusBadge, Badge, Table } from '../../components/ui';
 
 export default function MyOrders() {
   const { db, user, cancelOrder, flash } = useSystem();
@@ -17,14 +17,15 @@ export default function MyOrders() {
         const inv = db.invoices.find((i) => i.id === o.invoiceId);
         const step = ['Pending', 'Processing', 'Completed'].indexOf(o.status);
         return (
-          <Card key={o.id} title={o.id} right={<StatusBadge s={o.status} />}>
+          <Card key={o.id} title={o.id} right={<Row style={{ alignItems: 'center' }}>{o.hireInstaller && <Badge text="Installer Requested" tone="ok" />}<StatusBadge s={o.status} /></Row>}>
             <Row style={{ alignItems: 'center' }}>
               {['Pending', 'Processing', 'Completed'].map((s, i) => <View key={s} style={{ flex: 1, minWidth: 90 }}><View style={{ height: 4, borderRadius: 2, backgroundColor: o.status !== 'Cancelled' && i <= step ? '#10B981' : '#E5E7EB' }} /><Muted>{s}</Muted></View>)}
             </Row>
             <Table head={['SKU', 'Item', 'Qty', 'Amount']} widths={[1, 2.4, 0.5, 1]} rows={o.lines.map((l) => [l.sku, l.name, String(l.qty), peso(l.unitPrice * l.qty)])} />
             <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
               <View><Muted>Placed {fmtDT(o.createdAt)} · {o.payment}{o.quotationId ? ` · from ${o.quotationId}` : ''}</Muted>
-                <Muted>Invoice: {inv ? `${inv.id} (${inv.status})` : 'not yet issued'}</Muted></View>
+                <Muted>Invoice: {inv ? `${inv.id} (${inv.status})` : 'not yet issued'}</Muted>
+                {o.hireInstaller && <Muted>{o.notes}</Muted>}</View>
               <T bold style={{ fontSize: 20 }}>{peso(o.total)}</T>
             </Row>
             <Row>

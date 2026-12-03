@@ -135,6 +135,8 @@ export interface Order {
   status: OrderStatus;
   payment: Payment;
   address: string;
+  notes?: string;
+  hireInstaller?: boolean;
   createdAt: string;
   quotationId: string | null;
   invoiceId: string | null;
@@ -609,6 +611,8 @@ function mapOrder(o: ApiOrderDto, invoices: Invoice[]): Order {
     status,
     payment: mapPayment(o.paymentMethod),
     address: o.shippingAddress ?? '',
+    notes: o.notes ?? '',
+    hireInstaller: (o.notes ?? '').startsWith('Installer requested'),
     createdAt: o.createdAt,
     quotationId: o.quotationId ? `QT-${o.quotationId}` : null,
     invoiceId: linkedInvoice?.id ?? null,
@@ -754,7 +758,11 @@ export interface Ctx {
   setCartQty: (kind: string, refId: string, qty: number) => Promise<void>;
   clearCart: () => Promise<void>;
   requestQuotation: (note: string) => Promise<Res<Quotation>>;
-  checkout: (payment: Payment, address: string) => Promise<Res<Order>>;
+  checkout: (
+    payment: Payment,
+    address: string,
+    opts?: { hireInstaller?: boolean; installerNotes?: string }
+  ) => Promise<Res<Order>>;
   acceptQuotation: (id: string) => Promise<Res<Quotation>>;
   convertQuotation: (id: string) => Promise<Res<{ id: string }>>;
   declineQuotation: (id: string) => Promise<Res<Quotation>>;
@@ -1340,7 +1348,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
       }
     },
 
-    checkout: async (payment, address) => {
+    checkout: async (payment, address, opts) => {
       try {
         if (userRef.current?.role !== 'Customer') {
           throw new Error('Log in as a Customer to place an order');
@@ -1348,9 +1356,15 @@ export function SystemProvider({ children }: { children: ReactNode }) {
         if (!address.trim()) {
           throw new Error('Delivery address is required');
         }
+        const notes = opts?.hireInstaller
+          ? opts.installerNotes?.trim()
+            ? `Installer requested: ${opts.installerNotes.trim()}`
+            : 'Installer requested'
+          : undefined;
         const apiOrder = await grmApi.orders.checkout({
           paymentMethod: payment,
           shippingAddress: address.trim(),
+          notes,
         });
         customerCartRef.current = [];
         setCustomerCart([]);

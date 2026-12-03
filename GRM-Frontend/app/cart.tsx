@@ -8,6 +8,9 @@ export default function Cart() {
   const { cart, listings, role, user, setCartQty, clearCart, requestQuotation, checkout, flash } = useSystem();
   const router = useRouter();
   const [auth, setAuth] = useState(false);
+  const [installerModal, setInstallerModal] = useState(false);
+  const [installerNotes, setInstallerNotes] = useState('');
+  const [placing, setPlacing] = useState(false);
   const [note, setNote] = useState('');
   const [pay, setPay] = useState<Payment>('Cash on Delivery');
   const [addr, setAddr] = useState(user?.address ?? '');
@@ -22,7 +25,33 @@ export default function Cart() {
 
   const guard = (fn: () => void) => () => (role === 'Guest' ? setAuth(true) : fn());
   const doQuote = async () => { const r = await requestQuotation(note); if (r.ok) { flash('Quotation request submitted to Staff'); router.push('/customer/quotations'); } else flash(r.error, 'err'); };
-  const doCheckout = async () => { const r = await checkout(pay, addr); if (r.ok) { flash(`Order ${r.data.id} placed (Pending)`); router.push('/customer/orders'); } else flash(r.error, 'err'); };
+  const promptCheckout = () => {
+    if (!addr.trim()) {
+      flash('Delivery address is required', 'err');
+      return;
+    }
+    setInstallerModal(true);
+  };
+  const doCheckout = async (hireInstaller: boolean) => {
+    setPlacing(true);
+    try {
+      const r = await checkout(pay, addr, { hireInstaller, installerNotes });
+      if (r.ok) {
+        setInstallerModal(false);
+        setInstallerNotes('');
+        flash(
+          hireInstaller
+            ? `Order ${r.data.id} placed (Pending · Installer requested)`
+            : `Order ${r.data.id} placed (Pending)`
+        );
+        router.push('/customer/orders');
+      } else {
+        flash(r.error, 'err');
+      }
+    } finally {
+      setPlacing(false);
+    }
+  };
 
   return (
     <Screen max={900}>
@@ -55,10 +84,45 @@ export default function Cart() {
             <Chips label="Offline payment method" options={['Cash on Delivery', 'Manual Bank Transfer'] as const} value={pay as any} onChange={(v) => setPay(v)} />
             <Field label="Delivery address" value={addr} onChangeText={setAddr} placeholder="Street, Barangay, City" testID="addr" />
             <Muted>{pay === 'Manual Bank Transfer' ? 'Staff will confirm your bank transfer manually and mark the invoice Paid.' : 'Pay in cash when the order is delivered.'}</Muted>
-            <View style={{ alignSelf: 'flex-start' }}><Btn title="Proceed to Checkout" onPress={guard(doCheckout)} testID="checkout" /></View>
+            <View style={{ alignSelf: 'flex-start' }}><Btn title="Proceed to Checkout" onPress={guard(promptCheckout)} testID="checkout" /></View>
           </Card>
         </>
       )}
+
+      <Modal visible={installerModal} onClose={() => !placing && setInstallerModal(false)} title="Would you like to hire an installer?">
+        <Muted>
+          Our certified technicians can install your smart lock, solar panels, or battery system upon delivery. Would you like to include installation with this order?
+        </Muted>
+        <Field
+          label="Installation notes / preferred date (optional)"
+          value={installerNotes}
+          onChangeText={setInstallerNotes}
+          placeholder="e.g., Wood door / Concrete roof / Saturday morning"
+          testID="installer-notes"
+        />
+        <Row>
+          <Btn
+            title={placing ? 'Placing order...' : 'Yes, Hire an Installer'}
+            kind="ok"
+            disabled={placing}
+            onPress={() => doCheckout(true)}
+            testID="checkout-with-installer"
+          />
+          <Btn
+            title="No, Delivery Only"
+            kind="ghost"
+            disabled={placing}
+            onPress={() => doCheckout(false)}
+            testID="checkout-no-installer"
+          />
+          <Btn
+            title="Cancel"
+            kind="ghost"
+            disabled={placing}
+            onPress={() => setInstallerModal(false)}
+          />
+        </Row>
+      </Modal>
 
       <Modal visible={auth} onClose={() => setAuth(false)} title="Sign in to continue">
         <Muted>Quotations and orders are tied to a Customer account. Please log in or register first — your cart will be kept.</Muted>
