@@ -1,5 +1,6 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useState } from 'react';
 import { View, Text, Pressable, TextInput, ScrollView, Modal as RNModal, StyleSheet, TextInputProps, useWindowDimensions } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 
 export const C = { bg: '#F9FAFB', white: '#FFFFFF', ink: '#111111', mute: '#6B7280', line: '#E5E7EB', ok: '#10B981', warn: '#D97706', err: '#DC2626' };
 
@@ -67,11 +68,43 @@ export const statusTone = (s: string): keyof typeof tones =>
       : ['Unpaid', 'Pending', 'Requested', 'Draft', 'Processing', 'Sent'].includes(s) ? 'warn' : 'neutral';
 export const StatusBadge = ({ s }: { s: string }) => <Badge text={s} tone={statusTone(s)} />;
 
-export function Field({ label, ...p }: { label?: string } & TextInputProps) {
+export function Field({ label, secureTextEntry, ...p }: { label?: string } & TextInputProps) {
+  const [hidden, setHidden] = useState(true);
   return (
     <View style={{ gap: 4, flex: 1, minWidth: 120 }}>
       {label ? <Text style={{ fontSize: 11, fontWeight: '700', color: C.mute, letterSpacing: 0.5 }}>{label.toUpperCase()}</Text> : null}
-      <TextInput placeholderTextColor="#9CA3AF" {...p} style={[{ borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, minHeight: 44, fontSize: 16, color: C.ink, backgroundColor: C.white }, p.style]} />
+      <View style={{ position: 'relative', justifyContent: 'center' }}>
+        <TextInput
+          placeholderTextColor="#9CA3AF"
+          {...p}
+          secureTextEntry={secureTextEntry ? hidden : false}
+          style={[
+            {
+              borderWidth: 1,
+              borderColor: C.line,
+              borderRadius: 8,
+              paddingHorizontal: 12,
+              paddingRight: secureTextEntry ? 44 : 12,
+              paddingVertical: 10,
+              minHeight: 44,
+              fontSize: 16,
+              color: C.ink,
+              backgroundColor: C.white,
+            },
+            p.style,
+          ]}
+        />
+        {secureTextEntry ? (
+          <Pressable
+            onPress={() => setHidden((prev) => !prev)}
+            accessibilityRole="button"
+            accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
+            style={{ position: 'absolute', right: 8, width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Feather name={hidden ? 'eye' : 'eye-off'} size={18} color={C.mute} />
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }
