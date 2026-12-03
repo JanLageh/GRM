@@ -137,6 +137,7 @@ export interface Order {
   address: string;
   notes?: string;
   hireInstaller?: boolean;
+  installationFee?: number;
   createdAt: string;
   quotationId: string | null;
   invoiceId: string | null;
@@ -613,6 +614,9 @@ function mapOrder(o: ApiOrderDto, invoices: Invoice[]): Order {
     address: o.shippingAddress ?? '',
     notes: o.notes ?? '',
     hireInstaller: (o.notes ?? '').startsWith('Installer requested'),
+    installationFee: (o.notes ?? '').startsWith('Installer requested')
+      ? Math.max(0, Math.round((Number(o.total) - (Number(o.subtotal) - Number(o.discountAmount))) * 100) / 100)
+      : 0,
     createdAt: o.createdAt,
     quotationId: o.quotationId ? `QT-${o.quotationId}` : null,
     invoiceId: linkedInvoice?.id ?? null,
@@ -1365,6 +1369,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
           paymentMethod: payment,
           shippingAddress: address.trim(),
           notes,
+          hireInstaller: !!opts?.hireInstaller,
         });
         customerCartRef.current = [];
         setCustomerCart([]);

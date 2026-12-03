@@ -19,6 +19,8 @@ export default function Cart() {
   }, [user?.address]);
   const lines = cart.map((c) => ({ c, l: listings.find((x) => x.kind === c.kind && x.id === c.refId) }));
   const t = totals(lines.map(({ c, l }) => ({ unitPrice: l?.price ?? 0, qty: c.qty })), 0);
+  const installerFee = Math.round(t.total * 0.1 * 100) / 100;
+  const totalWithInstaller = t.total + installerFee;
 
   if (role === 'Staff') return <Screen max={600}><Card><H1>Cart</H1><Muted>Staff accounts record sales through the Walk-In POS and Quotation Builder.</Muted><Btn title="Open POS" onPress={() => router.push('/staff/pos')} /></Card></Screen>;
   if (role === 'Admin') return <Screen max={600}><Card><H1>Cart</H1><Muted>Admin accounts do not record walk-in or cart sales.</Muted><Btn title="Back to Dashboard" onPress={() => router.push('/admin')} /></Card></Screen>;
@@ -91,8 +93,23 @@ export default function Cart() {
 
       <Modal visible={installerModal} onClose={() => !placing && setInstallerModal(false)} title="Would you like to hire an installer?">
         <Muted>
-          Our certified technicians can install your smart lock, solar panels, or battery system upon delivery. Would you like to include installation with this order?
+          Our certified technicians can install your smart lock, solar panels, or battery system upon delivery. Installation is quoted at 10% of your total order price.
         </Muted>
+        <View style={{ backgroundColor: '#F9FAFB', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 10, padding: 12, gap: 6 }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Muted>Order subtotal</Muted>
+            <T>{peso(t.total)}</T>
+          </Row>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Muted>Installation fee (10%)</Muted>
+            <T bold style={{ color: '#065F46' }}>+{peso(installerFee)}</T>
+          </Row>
+          <View style={{ height: 1, backgroundColor: '#E5E7EB', marginVertical: 2 }} />
+          <Row style={{ justifyContent: 'space-between' }}>
+            <T bold>Total with installer</T>
+            <T bold style={{ fontSize: 16 }}>{peso(totalWithInstaller)}</T>
+          </Row>
+        </View>
         <Field
           label="Installation notes / preferred date (optional)"
           value={installerNotes}
@@ -102,14 +119,14 @@ export default function Cart() {
         />
         <Row>
           <Btn
-            title={placing ? 'Placing order...' : 'Yes, Hire an Installer'}
+            title={placing ? 'Placing order...' : `Yes, Hire Installer (+${peso(installerFee)})`}
             kind="ok"
             disabled={placing}
             onPress={() => doCheckout(true)}
             testID="checkout-with-installer"
           />
           <Btn
-            title="No, Delivery Only"
+            title={`No, Delivery Only (${peso(t.total)})`}
             kind="ghost"
             disabled={placing}
             onPress={() => doCheckout(false)}

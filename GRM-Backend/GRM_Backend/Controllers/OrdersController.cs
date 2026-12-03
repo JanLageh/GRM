@@ -224,6 +224,13 @@ public class OrdersController : ControllerBase
         }
 
         var subtotal = orderItems.Sum(i => i.UnitPrice * i.Quantity);
+        var hireInstaller = request?.HireInstaller == true;
+        var installationFee = hireInstaller
+            ? Math.Round(subtotal * 0.10m, 2, MidpointRounding.AwayFromZero)
+            : 0m;
+        var resolvedNotes = request?.Notes?.Trim();
+        if (hireInstaller && string.IsNullOrWhiteSpace(resolvedNotes))
+            resolvedNotes = "Installer requested";
 
         var order = new SalesOrder
         {
@@ -233,11 +240,11 @@ public class OrdersController : ControllerBase
             Status = OrderStatus.Pending,
             PaymentMethod = string.IsNullOrWhiteSpace(request?.PaymentMethod) ? "Cash on Delivery" : request.PaymentMethod.Trim(),
             ShippingAddress = !string.IsNullOrWhiteSpace(request?.ShippingAddress) ? request.ShippingAddress.Trim() : customer.Address,
-            Notes = request?.Notes?.Trim(),
+            Notes = resolvedNotes,
             DiscountPercent = 0m,
             Subtotal = subtotal,
             DiscountAmount = 0m,
-            Total = subtotal,
+            Total = subtotal + installationFee,
             Items = orderItems
         };
 

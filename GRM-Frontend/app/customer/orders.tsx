@@ -25,7 +25,7 @@ export default function MyOrders() {
             <Row style={{ justifyContent: 'space-between', alignItems: 'center' }}>
               <View><Muted>Placed {fmtDT(o.createdAt)} · {o.payment}{o.quotationId ? ` · from ${o.quotationId}` : ''}</Muted>
                 <Muted>Invoice: {inv ? `${inv.id} (${inv.status})` : 'not yet issued'}</Muted>
-                {o.hireInstaller && <Muted>{o.notes}</Muted>}</View>
+                {o.hireInstaller && <Muted>{o.notes}{(o.installationFee ?? 0) > 0 ? ` · Installation fee (10%): ${peso(o.installationFee!)}` : ''}</Muted>}</View>
               <T bold style={{ fontSize: 20 }}>{peso(o.total)}</T>
             </Row>
             <Row>
