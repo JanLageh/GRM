@@ -26,6 +26,10 @@ function ProductBlock({ p }: { p: Product }) {
   const { db, saveVariant, saveProduct, flash } = useSystem();
   const [nv, setNv] = useState({ name: '', sku: '', price: '', stock: '0' });
   const add = async () => {
+    if (nv.price.trim() === '' || Number.isNaN(Number(nv.price))) {
+      flash('Enter a valid price', 'err');
+      return;
+    }
     const r = await saveVariant({ productId: p.id, name: nv.name, sku: nv.sku, price: Number(nv.price), stock: Number(nv.stock) || 0 });
     if (r.ok) { flash('Variant added'); setNv({ name: '', sku: '', price: '', stock: '0' }); } else flash(r.error, 'err');
   };
@@ -81,6 +85,10 @@ export default function AdminCatalog() {
   const [nb, setNb] = useState({ name: '', sku: '', price: '' });
   const addP = async () => { const r = await saveProduct({ name: np.name, category: cat, description: np.description }); if (r.ok) { flash('Product added'); setNp({ name: '', description: '' }); } else flash(r.error, 'err'); };
   const addB = async () => {
+    if (nb.price.trim() === '' || Number.isNaN(Number(nb.price))) {
+      flash('Enter a valid bundle price', 'err');
+      return;
+    }
     const first = db.variants.find((v) => v.active);
     const r = await saveBundle({ name: nb.name, sku: nb.sku || 'BND-NEW', price: Number(nb.price), components: first ? [{ variantId: first.id, qty: 1 }] : [] });
     if (r.ok) { flash('Bundle created — edit its components below'); setNb({ name: '', sku: '', price: '' }); } else flash(r.error, 'err');

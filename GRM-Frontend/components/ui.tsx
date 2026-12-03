@@ -4,17 +4,27 @@ import { View, Text, Pressable, TextInput, ScrollView, Modal as RNModal, StyleSh
 export const C = { bg: '#F9FAFB', white: '#FFFFFF', ink: '#111111', mute: '#6B7280', line: '#E5E7EB', ok: '#10B981', warn: '#D97706', err: '#DC2626' };
 
 export const useWide = () => useWindowDimensions().width >= 900;
+/** True on phones / narrow windows (< 640px) */
+export const useMobile = () => useWindowDimensions().width < 640;
 export const noPrint = { dataSet: { noprint: '1' } } as any;
 export const NoPrint = ({ children, style }: { children: ReactNode; style?: any }) => <View {...noPrint} style={style}>{children}</View>;
 
 export function Screen({ children, max = 1200 }: { children: ReactNode; max?: number }) {
+  const mobile = useMobile();
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 60 }}>
-      <View style={{ width: '100%', maxWidth: max, alignSelf: 'center', gap: 16 }}>{children}</View>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: C.bg }}
+      contentContainerStyle={{ padding: mobile ? 12 : 20, paddingBottom: mobile ? 96 : 60 }}
+      keyboardShouldPersistTaps="handled"
+    >
+      <View style={{ width: '100%', maxWidth: max, alignSelf: 'center', gap: mobile ? 12 : 16 }}>{children}</View>
     </ScrollView>
   );
 }
-export const H1 = ({ children }: { children: ReactNode }) => <Text style={{ fontSize: 26, fontWeight: '800', color: C.ink, letterSpacing: -0.5 }}>{children}</Text>;
+export const H1 = ({ children }: { children: ReactNode }) => {
+  const mobile = useMobile();
+  return <Text style={{ fontSize: mobile ? 22 : 26, fontWeight: '800', color: C.ink, letterSpacing: -0.5 }}>{children}</Text>;
+};
 export const H2 = ({ children }: { children: ReactNode }) => <Text style={{ fontSize: 17, fontWeight: '700', color: C.ink }}>{children}</Text>;
 export const Muted = ({ children, style }: { children: ReactNode; style?: any }) => <Text style={[{ fontSize: 13, color: C.mute, lineHeight: 19 }, style]}>{children}</Text>;
 export const T = ({ children, bold, style }: { children: ReactNode; bold?: boolean; style?: any }) => <Text style={[{ fontSize: 14, color: C.ink, fontWeight: bold ? '700' : '400' }, style]}>{children}</Text>;
@@ -37,7 +47,7 @@ export function Btn({ title, onPress, kind = 'primary', small, disabled, testID 
   const fg = kind === 'ghost' ? C.ink : '#fff';
   return (
     <Pressable testID={testID} accessibilityRole="button" onPress={disabled ? undefined : onPress}
-      style={{ backgroundColor: bg, borderWidth: 1, borderColor: kind === 'ghost' ? C.line : bg, paddingHorizontal: small ? 10 : 16, paddingVertical: small ? 6 : 11, borderRadius: 8, opacity: disabled ? 0.4 : 1, alignItems: 'center' }}>
+      style={{ backgroundColor: bg, borderWidth: 1, borderColor: kind === 'ghost' ? C.line : bg, paddingHorizontal: small ? 10 : 16, paddingVertical: small ? 6 : 11, minHeight: small ? 32 : 44, justifyContent: 'center', borderRadius: 8, opacity: disabled ? 0.4 : 1, alignItems: 'center' }}>
       <Text style={{ color: fg, fontWeight: '700', fontSize: small ? 12 : 14 }}>{title}</Text>
     </Pressable>
   );
@@ -59,9 +69,9 @@ export const StatusBadge = ({ s }: { s: string }) => <Badge text={s} tone={statu
 
 export function Field({ label, ...p }: { label?: string } & TextInputProps) {
   return (
-    <View style={{ gap: 4, flex: 1, minWidth: 140 }}>
+    <View style={{ gap: 4, flex: 1, minWidth: 120 }}>
       {label ? <Text style={{ fontSize: 11, fontWeight: '700', color: C.mute, letterSpacing: 0.5 }}>{label.toUpperCase()}</Text> : null}
-      <TextInput placeholderTextColor="#9CA3AF" {...p} style={[{ borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: C.ink, backgroundColor: C.white }, p.style]} />
+      <TextInput placeholderTextColor="#9CA3AF" {...p} style={[{ borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, minHeight: 44, fontSize: 16, color: C.ink, backgroundColor: C.white }, p.style]} />
     </View>
   );
 }
@@ -105,9 +115,11 @@ export function Modal({ visible, onClose, title, children }: { visible: boolean;
   return (
     <RNModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(17,17,17,0.5)', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-        <View style={{ backgroundColor: C.white, borderRadius: 14, padding: 22, width: '100%', maxWidth: 460, gap: 14 }}>
-          <H2>{title}</H2>
-          {children}
+        <View style={{ backgroundColor: C.white, borderRadius: 14, padding: 18, width: '100%', maxWidth: 460, maxHeight: '90%', gap: 14 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14 }}>
+            <H2>{title}</H2>
+            {children}
+          </ScrollView>
         </View>
       </View>
     </RNModal>
@@ -116,9 +128,9 @@ export function Modal({ visible, onClose, title, children }: { visible: boolean;
 
 export const Row = ({ children, style }: { children: ReactNode; style?: any }) => <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }, style]}>{children}</View>;
 export const Kpi = ({ label, value, tone }: { label: string; value: string; tone?: 'err' | 'ok' }) => (
-  <View style={{ flex: 1, minWidth: 150, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 16, gap: 4 }}>
+  <View style={{ flex: 1, minWidth: 140, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 14, gap: 4 }}>
     <Text style={{ fontSize: 11, fontWeight: '700', color: C.mute, letterSpacing: 0.6 }}>{label.toUpperCase()}</Text>
-    <Text style={{ fontSize: 24, fontWeight: '800', color: tone === 'err' ? C.err : tone === 'ok' ? '#047857' : C.ink }}>{value}</Text>
+    <Text style={{ fontSize: 22, fontWeight: '800', color: tone === 'err' ? C.err : tone === 'ok' ? '#047857' : C.ink }}>{value}</Text>
   </View>
 );
 export const styles = StyleSheet.create({ hr: { height: 1, backgroundColor: C.line } });

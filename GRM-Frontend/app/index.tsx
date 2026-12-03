@@ -3,11 +3,12 @@ import { View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSystem } from '../context/SystemContext';
 import ProductCard from '../components/ProductCard';
-import { Screen, Btn, H1, H2, Muted, Row, C, Badge } from '../components/ui';
+import { Screen, Btn, H2, Muted, Row, C, Badge, useMobile } from '../components/ui';
 
 export default function Home() {
   const { listings, addToCart, flash } = useSystem();
   const router = useRouter();
+  const mobile = useMobile();
   const add = async (kind: 'variant' | 'bundle', id: string) => {
     const r = await addToCart(kind, id, 1);
     flash(r.ok ? 'Added to cart' : r.error, r.ok ? 'ok' : 'err');
@@ -21,10 +22,10 @@ export default function Home() {
   );
   return (
     <Screen>
-      <View style={{ backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 28, gap: 12 }}>
+      <View style={{ backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: mobile ? 18 : 28, gap: 12 }}>
         <Badge text="MAHAYAHAY · BANKAL · LAPU-LAPU CITY" tone="ok" />
-        <Text style={{ fontSize: 40, fontWeight: '800', color: C.ink, letterSpacing: -1.2 }}>Smart locks & solar, in stock and ready.</Text>
-        <Muted style={{ fontSize: 15, maxWidth: 640 }}>
+        <Text style={{ fontSize: mobile ? 28 : 40, fontWeight: '800', color: C.ink, letterSpacing: -1.0 }}>Smart locks & solar, in stock and ready.</Text>
+        <Muted style={{ fontSize: mobile ? 14 : 15, maxWidth: 640 }}>
           Garry's Smartlock and Solar sells smart locks, solar panels, batteries and ready-made solar bundles. Stock counts below are live — online orders and in-store sales share one inventory.
         </Muted>
         <Row><Btn title="Browse Catalog" onPress={() => router.push('/catalog')} /></Row>
@@ -33,7 +34,6 @@ export default function Home() {
       <Section title="Featured Smart Locks" cat="Smart Locks" />
       <Section title="Solar Panels (Small · Medium · Large)" cat="Solar Panels" />
       <Section title="Solar Batteries" cat="Batteries" />
-      <Muted>Demo logins — admin@grm.local / Admin123! · staff@grm.local / Staff123! · customer@grm.local / Customer123!</Muted>
     </Screen>
   );
 }

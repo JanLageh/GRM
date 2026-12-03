@@ -8,6 +8,8 @@ import React, {
   useState,
   ReactNode,
 } from 'react';
+import { Platform } from 'react-native';
+import { storageGet, storageSet, hydrateStorage } from '../services/storage';
 import {
   grmApi,
   setApiToken,
@@ -350,19 +352,17 @@ const AUTH_TOKEN_KEY = 'grm-auth-token-v1';
 
 function readGuestCart(): CartItem[] {
   try {
-    if (typeof localStorage !== 'undefined') {
-      const raw = localStorage.getItem(GUEST_CART_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          return parsed.filter(
-            (i) =>
-              (i?.kind === 'variant' || i?.kind === 'bundle') &&
-              typeof i?.refId === 'string' &&
-              typeof i?.qty === 'number' &&
-              i.qty > 0
-          );
-        }
+    const raw = storageGet(GUEST_CART_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter(
+          (i) =>
+            (i?.kind === 'variant' || i?.kind === 'bundle') &&
+            typeof i?.refId === 'string' &&
+            typeof i?.qty === 'number' &&
+            i.qty > 0
+        );
       }
     }
   } catch {
@@ -372,35 +372,15 @@ function readGuestCart(): CartItem[] {
 }
 
 function writeGuestCart(items: CartItem[]) {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items));
-    }
-  } catch {
-    // ignore storage errors
-  }
+  storageSet(GUEST_CART_KEY, JSON.stringify(items));
 }
 
 function readStoredToken(): string | null {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      return localStorage.getItem(AUTH_TOKEN_KEY);
-    }
-  } catch {
-    // ignore
-  }
-  return null;
+  return storageGet(AUTH_TOKEN_KEY);
 }
 
 function writeStoredToken(token: string | null) {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
-      else localStorage.removeItem(AUTH_TOKEN_KEY);
-    }
-  } catch {
-    // ignore
-  }
+  storageSet(AUTH_TOKEN_KEY, token);
 }
 
 function emptyDB(): DB {
@@ -1092,6 +1072,10 @@ export function SystemProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     (async () => {
+      // Mobile: load AsyncStorage values into the in-memory cache first (no-op on web)
+      await hydrateStorage([AUTH_TOKEN_KEY, GUEST_CART_KEY]);
+      if (!active) return;
+      if (Platform.OS !== 'web') setGuestCart(readGuestCart());
       const storedToken = readStoredToken();
       if (storedToken) {
         setApiToken(storedToken);

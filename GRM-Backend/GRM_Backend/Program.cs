@@ -92,11 +92,17 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 
-// CORS: allow the Expo web frontend (Metro dev server) to call this API from the browser
+// CORS: allow Expo web & mobile LAN dev clients to call this API
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy => policy
-        .SetIsOriginAllowed(origin => new Uri(origin).IsLoopback) // http://localhost:* / 127.0.0.1:*
+        .SetIsOriginAllowed(origin =>
+        {
+            if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri)) return false;
+            if (uri.IsLoopback) return true;
+            var host = uri.Host;
+            return host.StartsWith("192.168.") || host.StartsWith("10.") || host.StartsWith("100.") || host.StartsWith("172.");
+        })
         .AllowAnyHeader()
         .AllowAnyMethod());
 });
