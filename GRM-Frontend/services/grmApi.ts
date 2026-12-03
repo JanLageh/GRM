@@ -1047,6 +1047,7 @@ export const grmApi = {
       paymentMethod?: string;
       shippingAddress?: string;
       notes?: string;
+      hireInstaller?: boolean;
     }) =>
       request<ApiOrderDto>('/api/orders', {
         method: 'POST',
